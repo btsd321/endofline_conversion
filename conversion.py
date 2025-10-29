@@ -4,7 +4,7 @@ import shutil
 
 def convert_line_endings(src_path, dst_path, target_ending):
 	# 只处理特定后缀
-	code_exts = {'.c', '.cpp', '.h', '.hpp', '.py', '.txt', '.cfg', '.msg',
+	code_exts = {'.c', '.cpp', '.h', '.hpp', '.py', '.txt', '.cfg', '.msg', 
 			  '.srv', '.action', '.xml', '.yaml', '.yml', '.rst', '.md', '.MD', '.json', '.sh', '.log'}
 	# 选择行尾
 	if target_ending.lower() == 'crlf':
@@ -25,18 +25,17 @@ def convert_line_endings(src_path, dst_path, target_ending):
 		for file in files:
 			src_file = os.path.join(root, file)
 			dst_file = os.path.join(dst_dir, file)
-			ext = os.path.splitext(file)[1].lower()
-			if ext in code_exts:
-				# 转换行尾
-				with open(src_file, 'r', encoding='utf-8', errors='ignore') as f:
+			# 判断是否为文本文件
+			try:
+				with open(src_file, 'r', encoding='utf-8') as f:
 					content = f.read()
 				# 统一为\n再替换
 				content = content.replace('\r\n', '\n').replace('\r', '\n')
 				content = content.split('\n')
 				with open(dst_file, 'w', encoding='utf-8', newline='') as f:
 					f.write(newline.join(content))
-			else:
-				# 直接复制
+			except Exception:
+				# 不是文本文件，直接复制
 				shutil.copy2(src_file, dst_file)
 
 def copy_git_folder(src_path, dst_path):
@@ -47,8 +46,8 @@ def copy_git_folder(src_path, dst_path):
 
 def main():
 	parser = argparse.ArgumentParser(description='批量转换文件夹内代码文件的行尾序列')
-	parser.add_argument('folder', help='源文件夹路径')
-	parser.add_argument('ending', choices=['CRLF', 'UNIX'], help='目标行尾类型: CRLF 或 UNIX')
+	parser.add_argument('--folder', default='.', help='源文件夹路径')
+	parser.add_argument('--ending', choices=['CRLF', 'UNIX'], default='UNIX', help='目标行尾类型: CRLF 或 UNIX')
 	args = parser.parse_args()
 
 	src_folder = os.path.abspath(args.folder)
