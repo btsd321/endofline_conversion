@@ -6,15 +6,16 @@ def convert_line_endings(src_path, dst_path, target_ending):
 	# 选择行尾
 	if target_ending.lower() == 'crlf':
 		newline = '\r\n'
-	elif target_ending.lower() == 'unix':
+	elif target_ending.lower() == 'lf':
 		newline = '\n'
 	else:
-		raise ValueError('目标行尾类型仅支持 CRLF 或 UNIX')
+		raise ValueError('目标行尾类型仅支持 CRLF 或 LF')
 
 	for root, dirs, files in os.walk(src_path):
-		# 跳过.git目录
-		if '.git' in dirs:
-			dirs.remove('.git')
+		# 跳过所有以.git开头的目录（如 .git, .github 等）
+		skip_dirs = [d for d in dirs if d.startswith('.git')]
+		for d in skip_dirs:
+			dirs.remove(d)
 		# 计算目标目录
 		rel_dir = os.path.relpath(root, src_path)
 		dst_dir = os.path.join(dst_path, rel_dir) if rel_dir != '.' else dst_path
@@ -22,6 +23,10 @@ def convert_line_endings(src_path, dst_path, target_ending):
 		for file in files:
 			src_file = os.path.join(root, file)
 			dst_file = os.path.join(dst_dir, file)
+			# .git开头的文件、md/MD结尾的文件、.clang-format直接复制
+			if file.startswith('.git') or file.lower().endswith('.md') or file == '.clang-format':
+				shutil.copy2(src_file, dst_file)
+				continue
 			# 判断是否为文本文件
 			try:
 				with open(src_file, 'r', encoding='utf-8') as f:
@@ -44,7 +49,7 @@ def copy_git_folder(src_path, dst_path):
 def main():
 	parser = argparse.ArgumentParser(description='批量转换文件夹内代码文件的行尾序列')
 	parser.add_argument('--folder', default='.', help='源文件夹路径')
-	parser.add_argument('--ending', choices=['CRLF', 'UNIX'], default='UNIX', help='目标行尾类型: CRLF 或 UNIX')
+	parser.add_argument('--ending', choices=['CRLF', 'LF'], default='LF', help='目标行尾类型: CRLF 或 LF')
 	args = parser.parse_args()
 
 	src_folder = os.path.abspath(args.folder)
