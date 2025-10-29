@@ -3,9 +3,6 @@ import os
 import shutil
 
 def convert_line_endings(src_path, dst_path, target_ending):
-	# 只处理特定后缀
-	code_exts = {'.c', '.cpp', '.h', '.hpp', '.py', '.txt', '.cfg', '.msg', 
-			  '.srv', '.action', '.xml', '.yaml', '.yml', '.rst', '.md', '.MD', '.json', '.sh', '.log'}
 	# 选择行尾
 	if target_ending.lower() == 'crlf':
 		newline = '\r\n'
